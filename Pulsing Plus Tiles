@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Custom Menu Home</title>
+
+  <style>
+    :root{
+      --brand: #0B66C3;
+      --brand-dark: #084B8F;
+      --bg: #ffffff;
+      --text: #0b1220;
+      --muted: rgba(11, 18, 32, 0.62);
+
+      --card: rgba(255, 255, 255, 0.92);
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.14);
+
+      --gap: 12px;
+      --tile-height: 118px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body { overflow: hidden; }
+
+    .screen {
+      position: relative;
+      height: 100vh;
+      width: 100vw;
+      background: var(--bg);
+      padding:
+        calc(18px + env(safe-area-inset-top))
+        calc(18px + env(safe-area-inset-right))
+        calc(18px + env(safe-area-inset-bottom))
+        calc(18px + env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .top {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 10px;
+      text-align: center;
+    }
+
+    .logoWrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .logoImg {
+      width: 240px;
+      max-width: 78vw;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .logoTagline {
+      font-size: 12px;
+      color: var(--brand);
+      opacity: 0.95;
+      text-align: center;
+    }
+
+    .middle {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: 1;
+    }
+
+    .plusButton {
+      width: 92px;
+      height: 92px;
+      border-radius: 999px;
+      border: none;
+      background: var(--brand);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 18px 40px rgba(11, 102, 195, 0.28);
+      cursor: pointer;
+      transform: translateZ(0);
+      transition: transform 140ms ease, box-shadow 140ms ease;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .plusButton:active {
+      transform: scale(0.97);
+      box-shadow: 0 12px 26px rgba(11, 102, 195, 0.24);
+    }
+
+    .plusButton::after{
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 999px;
+      background: rgba(11, 102, 195, 0.18);
+      transform: scale(0.75);
+      opacity: 0;
+      z-index: -1;
+      animation: pulseRing 6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes pulseRing {
+      0%   { opacity: 0; transform: scale(0.75); }
+      66%  { opacity: 0; transform: scale(0.75); }
+      78%  { opacity: 1; transform: scale(1.05); }
+      90%  { opacity: 0; transform: scale(1.18); }
+      100% { opacity: 0; transform: scale(0.75); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .plusButton::after { animation: none; }
+    }
+
+    .plusIcon { width: 38px; height: 38px; display: block; }
+
+    .bottom {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 4px;
+    }
+
+    .cornerBtn {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      border: 2px solid rgba(11, 102, 195, 0.22);
+      background: rgba(11, 102, 195, 0.06);
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 140ms ease, background 140ms ease;
+    }
+
+    .cornerBtn:active {
+      transform: scale(0.97);
+      background: rgba(11, 102, 195, 0.10);
+    }
+
+    .cornerIcon { width: 26px; height: 26px; display: block; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      padding:
+        calc(10px + env(safe-area-inset-top))
+        calc(12px + env(safe-area-inset-right))
+        calc(12px + env(safe-area-inset-bottom))
+        calc(12px + env(safe-area-inset-left));
+      background: rgba(0, 0, 0, 0.38);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .overlay.isOpen {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .panel {
+      width: min(720px, 100%);
+      background: var(--card);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transform: translateY(16px);
+      transition: transform 200ms ease;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .overlay.isOpen .panel { transform: translateY(0); }
+
+    .panelHeader {
+      padding: 8px 8px 6px 8px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .closeBtn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      color: rgba(11, 18, 32, 0.55);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .closeBtn:active {
+      background: rgba(11, 102, 195, 0.10);
+      color: var(--brand);
+    }
+
+    /*
+      Start with no scroll.
+      If content does not fit, JS will add isScrollable.
+      Max height is intentionally generous so it opens larger before scrolling.
+    */
+    .panelBody {
+      padding: 10px 14px 14px 14px;
+      max-height: calc(100vh - 70px);
+      overflow: hidden;
+    }
+
+    .panelBody.isScrollable {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      padding-bottom: 8px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gap);
+      width: 100%;
+    }
+
+    /*
+      Last row centring:
+      Use a flex row but keep tile width equal to a normal 3 column tile.
+    */
+    .rowCenter {
+      display: flex;
+      justify-content: center;
+      gap: var(--gap);
+      width: 100%;
+    }
+
+    .rowCenter .tile {
+      flex: 0 0 calc((100% - (2 * var(--gap))) / 3);
+      max-width: calc((100% - (2 * var(--gap))) / 3);
+    }
+
+    .tile {
+      border: 1px solid rgba(11, 18, 32, 0.10);
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px 12px;
+      height: var(--tile-height);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    .tile:active {
+      transform: scale(0.98);
+      border-color: rgba(11, 102, 195, 0.30);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .tileIcon {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: rgba(11, 102, 195, 0.08);
+      color: var(--brand);
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+
+    .tileIcon svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .tileLabel {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      max-width: 100%;
+      padding: 0 2px;
+
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+
+      /* Reserve exactly two lines so one line labels still align */
+      min-height: calc(12px * 1.2 * 2);
+    }
+
+    .fadeIn { animation: fadeIn 260ms ease both; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="screen">
+    <div class="top fadeIn">
+      <div class="logoWrap">
+        <img
+          class="logoImg"
+          src="https://savedlogourl.png"
+          alt="The Back Pain Centre"
+        />
+        <div class="logoTagline">Your greatest wealth is health!</div>
+      </div>
+    </div>
+
+    <div class="middle fadeIn">
+      <button id="openMenu" class="plusButton" aria-label="Open menu">
+        <svg class="plusIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="bottom fadeIn">
+      <button id="callBtn" class="cornerBtn" aria-label="Call">
+        <svg class="cornerIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6.6 10.2c1.6 3.2 4 5.6 7.2 7.2l2.4-2.4c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.7.6.6 0 1 .4 1 1V21c0 .6-.4 1-1 1C10.4 22 2 13.6 2 3c0-.6.4-1 1-1h3.7c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.7.1.4 0 .8-.3 1.1l-2.4 2.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button id="webBtn" class="cornerBtn" aria-label="Website">
+        <svg class="cornerIcon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 22c5.5 0 10-4.5 10-10S17.5 2 12 2 2 6.5 2 12s4.5 10 10 10z" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M2 12h20" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 2c2.7 2.7 4.2 6.3 4.2 10S14.7 19.3 12 22c-2.7-2.7-4.2-6.3-4.2-10S9.3 4.7 12 2z" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="panel">
+      <div class="panelHeader">
+        <button id="closeMenu" class="closeBtn" aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="panelBody" class="panelBody">
+        <div id="grid" class="grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const BRAND_PHONE_NUMBER = "55555555555";
+      const BRAND_WEBSITE_URL = "https:domain.com";
+
+      function iconSvg(type) {
+        const common = 'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+        if (type === "team") return `<svg viewBox="0 0 24 24"><path ${common} d="M16 11c1.7 0 3-1.3 3-3s-1.3-3-3-3-3 1.3-3 3 1.3 3 3 3z"/><path ${common} d="M8 11c1.7 0 3-1.3 3-3S9.7 5 8 5 5 6.3 5 8s1.3 3 3 3z"/><path ${common} d="M2.5 19c.7-2.6 3-4.5 5.5-4.5"/><path ${common} d="M21.5 19c-.7-2.6-3-4.5-5.5-4.5"/><path ${common} d="M8 14.5h8"/></svg>`;
+        if (type === "question") return `<svg viewBox="0 0 24 24"><path ${common} d="M12 18h0"/><path ${common} d="M9.1 9a3 3 0 1 1 5.2 2c-.9.9-1.8 1.3-1.8 2.8"/><path ${common} d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>`;
+        if (type === "profile") return `<svg viewBox="0 0 24 24"><path ${common} d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4z"/><path ${common} d="M4 21c1.6-4 14.4-4 16 0"/></svg>`;
+        if (type === "contact") return `<svg viewBox="0 0 24 24"><path ${common} d="M4 6h16v12H4z"/><path ${common} d="M4 7l8 6 8-6"/></svg>`;
+        if (type === "testimonials") return `<svg viewBox="0 0 24 24"><path ${common} d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path ${common} d="M8 9h8"/><path ${common} d="M8 13h6"/></svg>`;
+        if (type === "videos") return `<svg viewBox="0 0 24 24"><path ${common} d="M4 7h11v10H4z"/><path ${common} d="M15 10l5-3v10l-5-3z"/></svg>`;
+        if (type === "appointments") return `<svg viewBox="0 0 24 24"><path ${common} d="M7 3v3"/><path ${common} d="M17 3v3"/><path ${common} d="M4 8h16"/><path ${common} d="M6 5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path ${common} d="M8 12h4"/><path ${common} d="M8 16h6"/></svg>`;
+        if (type === "refer") return `<svg viewBox="0 0 24 24"><path ${common} d="M10 13a5 5 0 0 1 0-7l1-1a5 5 0 0 1 7 7l-1 1"/><path ${common} d="M14 11a5 5 0 0 1 0 7l-1 1a5 5 0 0 1-7-7l1-1"/></svg>`;
+        if (type === "offers") return `<svg viewBox="0 0 24 24"><path ${common} d="M20 12l-8 8-8-8 8-8z"/><path ${common} d="M9 9h0"/><path ${common} d="M15 15h0"/></svg>`;
+        if (type === "guides") return `<svg viewBox="0 0 24 24"><path ${common} d="M4 5h12a3 3 0 0 1 3 3v12H7a3 3 0 0 0-3 3z"/><path ${common} d="M7 20h12"/><path ${common} d="M7 8h8"/><path ${common} d="M7 12h8"/></svg>`;
+        if (type === "terms") return `<svg viewBox="0 0 24 24"><path ${common} d="M7 3h7l3 3v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path ${common} d="M14 3v4h4"/><path ${common} d="M8 11h8"/><path ${common} d="M8 15h8"/><path ${common} d="M8 19h5"/></svg>`;
+        if (type === "privacy") return `<svg viewBox="0 0 24 24"><path ${common} d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6z"/><path ${common} d="M9 12l2 2 4-5"/></svg>`;
+        if (type === "users") return `<svg viewBox="0 0 24 24"><path ${common} d="M9 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3z"/><path ${common} d="M17 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3z"/><path ${common} d="M2.5 20a6 6 0 0 1 11 0"/><path ${common} d="M10.5 20a6 6 0 0 1 11 0"/></svg>`;
+        if (type === "settings") return `<svg viewBox="0 0 24 24"><path ${common} d="M12 15.5a3.5 3.5 0 1 0-3.5-3.5 3.5 3.5 0 0 0 3.5 3.5z"/><path ${common} d="M19.4 15a7.7 7.7 0 0 0 .1-1l2-1.2-2-3.4-2.3.7a7.2 7.2 0 0 0-1.7-1l-.3-2.4H11l-.3 2.4a7.2 7.2 0 0 0-1.7 1L6.7 9.4l-2 3.4 2 1.2a7.7 7.7 0 0 0 .1 1l-2 1.2 2 3.4 2.3-.7a7.2 7.2 0 0 0 1.7 1l.3 2.4h4l.3-2.4a7.2 7.2 0 0 0 1.7-1l2.3.7 2-3.4z"/></svg>`;
+        return `<svg viewBox="0 0 24 24"><path ${common} d="M12 5v14M5 12h14"/></svg>`;
+      }
+
+      const MENU_ITEMS = [
+        { label: "Meet the Team", icon: "team", url: "#" },
+        { label: "Ask your Chiropractor", icon: "question", url: "#" },
+        { label: "Profile", icon: "profile", url: "#" },
+        { label: "Contact me", icon: "contact", url: "#" },
+        { label: "Testimonials", icon: "testimonials", url: "#" },
+        { label: "Videos", icon: "videos", url: "#" },
+        { label: "Appointments", icon: "appointments", url: "#" },
+        { label: "Refer a Friend", icon: "refer", url: "#" },
+        { label: "Offers", icon: "offers", url: "#" },
+        { label: "Guides", icon: "guides", url: "#" },
+        { label: "Terms and conditions of Service", icon: "terms", url: "#" },
+        { label: "Privacy policy", icon: "privacy", url: "#" },
+        { label: "Users", icon: "users", url: "#" },
+        { label: "Settings", icon: "settings", url: "#" }
+      ];
+
+      const overlay = document.getElementById("overlay");
+      const openMenuBtn = document.getElementById("openMenu");
+      const closeMenuBtn = document.getElementById("closeMenu");
+      const grid = document.getElementById("grid");
+      const panelBody = document.getElementById("panelBody");
+      const callBtn = document.getElementById("callBtn");
+      const webBtn = document.getElementById("webBtn");
+
+      function openMenu() {
+        overlay.classList.add("isOpen");
+        requestAnimationFrame(() => {
+          updateScrolling();
+        });
+      }
+
+      function closeMenu() {
+        overlay.classList.remove("isOpen");
+      }
+
+      function buildGridRows() {
+        grid.innerHTML = "";
+
+        const perRow = 3;
+        const total = MENU_ITEMS.length;
+        const fullRows = Math.floor(total / perRow);
+        const remainder = total % perRow;
+
+        let index = 0;
+
+        for (let r = 0; r < fullRows; r++) {
+          const row = document.createElement("div");
+          row.className = "row";
+          for (let i = 0; i < perRow; i++) {
+            row.appendChild(makeTile(MENU_ITEMS[index++]));
+          }
+          grid.appendChild(row);
+        }
+
+        if (remainder) {
+          const lastRow = document.createElement("div");
+          lastRow.className = "rowCenter";
+
+          for (let i = 0; i < remainder; i++) {
+            lastRow.appendChild(makeTile(MENU_ITEMS[index++]));
+          }
+
+          grid.appendChild(lastRow);
+        }
+      }
+
+      function makeTile(item) {
+        const tile = document.createElement("div");
+        tile.className = "tile";
+        tile.setAttribute("role", "button");
+        tile.setAttribute("tabindex", "0");
+        tile.setAttribute("aria-label", item.label);
+
+        const iconWrap = document.createElement("div");
+        iconWrap.className = "tileIcon";
+        iconWrap.innerHTML = iconSvg(item.icon);
+
+        const label = document.createElement("div");
+        label.className = "tileLabel";
+        label.textContent = item.label;
+
+        tile.appendChild(iconWrap);
+        tile.appendChild(label);
+
+        function go() {
+          closeMenu();
+          window.location.href = item.url;
+        }
+
+        tile.addEventListener("click", go);
+        tile.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") go();
+        });
+
+        return tile;
+      }
+
+      function updateScrolling() {
+        panelBody.classList.remove("isScrollable");
+
+        const maxH = window.innerHeight - 70;
+        const contentH = grid.scrollHeight + 28;
+
+        if (contentH > maxH) {
+          panelBody.classList.add("isScrollable");
+        }
+      }
+
+      openMenuBtn.addEventListener("click", openMenu);
+      closeMenuBtn.addEventListener("click", closeMenu);
+
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) closeMenu();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+
+      window.addEventListener("resize", () => {
+        if (overlay.classList.contains("isOpen")) updateScrolling();
+      });
+
+      callBtn.addEventListener("click", () => {
+        window.location.href = "tel:" + BRAND_PHONE_NUMBER;
+      });
+
+      webBtn.addEventListener("click", () => {
+        window.location.href = BRAND_WEBSITE_URL;
+      });
+
+      buildGridRows();
+      updateScrolling();
+    })();
+  </script>
+</body>
+</html>
